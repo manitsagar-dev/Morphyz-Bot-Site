@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Morphyz Dashboard</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+:root{--bg:#07070a;--card:#111116;--line:#25252e;--tx:#f4f1ee;--mut:#9a98a3;--o1:#ffb300;--o2:#ff5a00;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#3a1500 0,transparent 70%),var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#07070acc;backdrop-filter:blur(10px);z-index:5}
+header img{width:38px;height:38px}header b{font-size:18px;letter-spacing:.3px}header .sp{flex:1}
+.btn{background:linear-gradient(135deg,var(--o1),var(--o2));color:#1a0900;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-size:14px}
+.btn.g{background:#1b1b22;color:var(--tx);border:1px solid var(--line)}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 80px}
+.center{text-align:center;padding:70px 10px}.center img{width:140px;filter:drop-shadow(0 0 30px #ff6a0066)}
+.center p{color:var(--mut);max-width:460px;margin:10px auto 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.sv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sv .t{display:flex;align-items:center;gap:10px}.sv img,.ph{width:44px;height:44px;border-radius:50%;background:#222;display:grid;place-items:center;font-weight:700;flex:none}
+.sv .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h2{margin:6px 0 14px}h3{margin:26px 0 10px;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:1px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 18px}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px}
+.tab.on{color:#1a0900;background:linear-gradient(135deg,var(--o1),var(--o2));border-color:transparent;font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.f{margin-bottom:14px}.f label{display:block;font-size:13px;color:var(--mut);margin-bottom:5px}
+input[type=text],input[type=number],input[type=url],select,textarea{width:100%;background:#0b0b0f;color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit}
+textarea{min-height:90px;resize:vertical}input[type=color]{width:56px;height:36px;border:1px solid var(--line);background:#0b0b0f;border-radius:8px}
+.sw{display:flex;align-items:center;gap:10px}.sw input{width:20px;height:20px;accent-color:var(--o2)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 16px}
+.bar{display:flex;gap:10px;align-items:center;margin-top:8px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1b1b22;border:1px solid var(--line);padding:10px 18px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none}
+#toast.show{opacity:1}#toast.err{border-color:#ff4d4d}.hide{display:none!important}.mut{color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo-transparent.png" alt="Morphyz logo"><b>Morphyz</b><span class="mut">Dashboard</span><span class="sp"></span>
+  <span id="who" class="mut"></span><a id="back" class="btn g hide" href="#">All servers</a><button id="out" class="btn g hide">Log out</button>
+</header>
+<main>
+  <section id="vLogin" class="center hide">
+    <img src="logo-transparent.png" alt="Morphyz">
+    <h2>Manage Morphyz from your browser</h2>
+    <p>Log in with Discord to see every server where you are an Administrator and Morphyz is already added.</p>
+    <a class="btn" id="loginBtn">Login with Discord</a>
+    <p id="err" class="hide" style="color:#ff7b7b"></p>
+  </section>
+  <section id="vServers" class="hide"><h2>Your servers</h2><div id="gIn" class="grid"></div><h3 id="hOther">Add Morphyz</h3><div id="gOut" class="grid"></div></section>
+  <section id="vGuild" class="hide"><h2 id="gName"></h2><div class="tabs" id="tabs"></div><div class="panel" id="panel"></div></section>
+</main>
+<div id="toast"></div>
+<script>
+const API = window.MORPHYZ_API || "";   // empty = same origin (Vercel proxies /api/* to the bot)
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let token = localStorage.getItem("mz_token"), ME = null, G = null, MOD = "welcome";
+
+const MODS = {
+ welcome:{title:"Welcome",f:[["enabled","Enable welcome messages","bool"],["channel_id","Welcome channel","ch"],["dm_enabled","Also DM the new member","bool"],["plain_text","Message text","area"],["embed_enabled","Send as embed card","bool"],["embed_title","Embed title","text"],["embed_description","Embed description","area"],["embed_color","Embed colour","color"],["embed_footer","Embed footer","text"],["large_image_url","Banner image URL","url"],["thumbnail_url","Thumbnail URL","url"],["autorole_id","Role given on join","role"]],note:"Placeholders: {user} {server} {membercount}"},
+ logs:{title:"Logs",f:[["mod_logs","Moderation logs","ch"],["server_logs","Server logs","ch"],["voice_logs","Voice logs","ch"],["join_leave_logs","Join / Leave logs","ch"],["message_logs","Message logs","ch"],["member_logs","Member logs","ch"],["economy_logs","Economy logs","ch"]]},
+ antinuke:{title:"Anti-Nuke",f:[["enabled","Anti-Nuke enabled","bool"],["action_type","Punishment","sel",[["quarantine","Quarantine (strip roles)"],["ban","Ban"]]],["alert_channel_id","Alert channel","ch"],["time_window_seconds","Time window (seconds)","int"],["max_channel_deletions","Max channel deletions","int"],["max_channel_creations","Max channel creations","int"],["max_role_deletions","Max role deletions","int"],["max_role_creations","Max role creations","int"],["max_kicks","Max kicks","int"],["max_bans","Max bans","int"]]},
+ automod:{title:"AutoMod",f:[["anti_spam","Block spam","bool"],["anti_invite","Block Discord invites","bool"],["anti_mention","Block mass mentions","bool"],["max_mentions","Max mentions per message","int"],["bad_words_enabled","Bad-word filter","bool"],["bad_words_list","Bad words (comma separated)","area"],["raid_mode","Raid mode","bool"]]},
+ tempvc:{title:"Temp VC",f:[["enabled","Join-to-Create enabled","bool"],["hub_channel_id","Hub voice channel","vc"],["category_id","Category for new channels","cat"],["default_name","Channel name template","text"],["default_user_limit","Default user limit (0 = none)","int"]],note:"Template placeholder: {user}"},
+ birthday:{title:"Birthdays",f:[["enabled","Birthday announcements","bool"],["channel_id","Announcement channel","ch"],["role_id","Birthday role","role"],["message_template","Message","area"]],note:"Placeholder: {user}"},
+ autoroles:{title:"Auto Roles",f:[]}
+};
+const DEF = {enabled:1,embed_enabled:1,embed_color:"#ff7a00",action_type:"quarantine",time_window_seconds:10,max_channel_deletions:3,max_channel_creations:5,max_role_deletions:3,max_role_creations:5,max_kicks:3,max_bans:3,max_mentions:5,anti_spam:1,anti_invite:1,anti_mention:1,default_user_limit:0};
+
+function toast(m, bad){const t=$("toast");t.textContent=m;t.className="show"+(bad?" err":"");setTimeout(()=>t.className="",2600)}
+function show(v){["vLogin","vServers","vGuild"].forEach(x=>$(x).classList.toggle("hide",x!==v));$("back").classList.toggle("hide",v!=="vGuild");$("out").classList.toggle("hide",v==="vLogin")}
+async function api(path, opt={}){
+  const r = await fetch(API+path,{...opt,headers:{...(opt.headers||{}),Authorization:"Bearer "+token,"Content-Type":"application/json"}});
+  if(r.status===401){logout(true);throw new Error("login")}
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error||"error"); return d;
+}
+function logout(silent){localStorage.removeItem("mz_token");token=null;if(!silent&&ME)api("/api/logout",{method:"POST"}).catch(()=>{});ME=null;$("who").textContent="";show("vLogin")}
+$("out").onclick=()=>logout(); $("loginBtn").href=API+"/api/auth/login";
+$("back").onclick=e=>{e.preventDefault();show("vServers")};
+
+function ico(g){return g.icon?`<img src="https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=96" alt="">`:`<div class="ph">${esc(g.name[0]||"?")}</div>`}
+async function loadServers(){
+  ME = await api("/api/me"); $("who").textContent = ME.user.name || "";
+  const inn=ME.guilds.filter(g=>g.bot_in), out=ME.guilds.filter(g=>!g.bot_in);
+  $("gIn").innerHTML = inn.map(g=>`<div class="sv"><div class="t">${ico(g)}<div class="n">${esc(g.name)}</div></div><button class="btn" data-g="${g.id}">Open dashboard</button></div>`).join("") || `<p class="mut">Morphyz is not in any server where you are Administrator yet.</p>`;
+  $("gOut").innerHTML = out.map(g=>`<div class="sv"><div class="t">${ico(g)}<div class="n">${esc(g.name)}</div></div><a class="btn g" target="_blank" rel="noopener" href="https://discord.com/oauth2/authorize?client_id=${ME.client_id}&permissions=8&scope=bot%20applications.commands&guild_id=${g.id}&disable_guild_select=true">Add Morphyz</a></div>`).join("");
+  $("hOther").classList.toggle("hide",!out.length);
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>openGuild(b.dataset.g));
+  show("vServers");
+}
+async function openGuild(id){
+  try{G = await api("/api/guilds/"+id)}catch(e){return toast("Could not open this server ("+e.message+")",1)}
+  $("gName").textContent = G.name; MOD="welcome"; drawTabs(); drawPanel(); show("vGuild");
+}
+function drawTabs(){$("tabs").innerHTML=Object.entries(MODS).map(([k,m])=>`<div class="tab ${k===MOD?"on":""}" data-m="${k}">${m.title}</div>`).join("");
+  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{MOD=t.dataset.m;drawTabs();drawPanel()})}
+function opts(list,sel,blank){return `<option value="">${blank}</option>`+list.map(o=>`<option value="${o.id}" ${String(o.id)===String(sel)?"selected":""}>${esc(o.name)}</option>`).join("")}
+function field(f,v){
+  const [k,label,t,extra]=f; const id="f_"+k; let h="";
+  if(t==="bool") return `<div class="f sw"><input type="checkbox" id="${id}" ${+v?"checked":""}><label for="${id}" style="margin:0;color:var(--tx)">${label}</label></div>`;
+  if(t==="ch") h=`<select id="${id}">${opts(G.channels.filter(c=>c.type==="ch").map(c=>({id:c.id,name:"# "+c.name})),v,"— none —")}</select>`;
+  else if(t==="vc") h=`<select id="${id}">${opts(G.channels.filter(c=>c.type==="vc").map(c=>({id:c.id,name:"🔊 "+c.name})),v,"— none —")}</select>`;
+  else if(t==="cat") h=`<select id="${id}">${opts(G.channels.filter(c=>c.type==="cat"),v,"— none —")}</select>`;
+  else if(t==="role") h=`<select id="${id}">${opts(G.roles.map(r=>({id:r.id,name:"@ "+r.name})),v,"— none —")}</select>`;
+  else if(t==="sel") h=`<select id="${id}">${extra.map(o=>`<option value="${o[0]}" ${o[0]===v?"selected":""}>${o[1]}</option>`).join("")}</select>`;
+  else if(t==="area") h=`<textarea id="${id}">${esc(v)}</textarea>`;
+  else if(t==="color") h=`<input type="color" id="${id}" value="${/^#[0-9a-f]{6}$/i.test(v)?v:"#ff7a00"}">`;
+  else if(t==="int") h=`<input type="number" id="${id}" value="${esc(v)}">`;
+  else h=`<input type="${t==="url"?"url":"text"}" id="${id}" value="${esc(v)}">`;
+  return `<div class="f"><label for="${id}">${label}</label>${h}</div>`;
+}
+function drawPanel(){
+  const m=MODS[MOD], cfg=G.config[MOD]||{}; let h="";
+  if(MOD==="autoroles"){
+    const sel=new Set(cfg.role_ids||[]);
+    h=`<p class="mut">Roles given automatically to every new member (max 10).</p><div class="row">`+G.roles.map(r=>`<div class="sw f"><input type="checkbox" class="ar" value="${r.id}" id="r${r.id}" ${sel.has(r.id)?"checked":""}><label for="r${r.id}" style="margin:0;color:var(--tx)">@ ${esc(r.name)}</label></div>`).join("")+`</div>`;
+  } else {
+    h=(m.note?`<p class="mut">${m.note}</p>`:"")+`<div class="row">`+m.f.map(f=>field(f,cfg[f[0]]??DEF[f[0]]??"")).join("")+`</div>`;
+  }
+  $("panel").innerHTML=h+`<div class="bar"><button class="btn" id="save">Save changes</button></div>`;
+  $("save").onclick=save;
+}
+async function save(){
+  const body={};
+  if(MOD==="autoroles") body.role_ids=[...document.querySelectorAll(".ar:checked")].map(c=>c.value);
+  else MODS[MOD].f.forEach(([k,,t])=>{const e=$("f_"+k);body[k]=t==="bool"?e.checked:e.value});
+  try{await api(`/api/guilds/${G.id}/${MOD}`,{method:"PUT",body:JSON.stringify(body)});
+    G.config[MOD]=MOD==="autoroles"?{role_ids:body.role_ids}:{...G.config[MOD],...body};toast("Saved. Morphyz will use this right away.")}
+  catch(e){toast("Could not save: "+e.message,1)}
+}
+(async function init(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get("token")){token=h.get("token");localStorage.setItem("mz_token",token)}
+  if(h.get("error")){show("vLogin");$("err").textContent="Login failed. Please try again.";$("err").classList.remove("hide")}
+  history.replaceState(null,"",location.pathname);
+  if(!token) return show("vLogin");
+  try{await loadServers()}catch(e){if(e.message!=="login")show("vLogin")}
+})();
+</script>
+</body>
+</html>

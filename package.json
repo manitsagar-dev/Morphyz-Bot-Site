@@ -1,15 +1,18 @@
 {
   "name": "morphyz-website",
-  "version": "2.0.0",
-  "description": "Official Web Portal for Morphyz Discord Bot",
+  "version": "5.0.0",
+  "description": "Official website & web dashboard for the Morphyz\u2122 Discord bot",
   "main": "index.html",
   "scripts": {
     "start": "npx serve ."
   },
   "keywords": [
     "discord-bot",
+    "dashboard",
     "morphyz",
-    "antinuke"
+    "antinuke",
+    "automod",
+    "tickets"
   ],
   "author": "Morphyz Team",
   "license": "MIT"

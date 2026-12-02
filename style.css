@@ -1,6 +1,6 @@
 /* ====================================================================
-   MORPHYZ — THE ULTIMATE ALL-IN-ONE DISCORD BOT DESIGN SYSTEM
-   Dark Charcoal & Crimson Red Theme
+   MORPHYZ™ — THE ULTIMATE ALL-IN-ONE DISCORD BOT DESIGN SYSTEM
+   Dark & Orange Glow Theme
    100% Mobile & Touch-Friendly Responsive Architecture
    ==================================================================== */
 
@@ -10,19 +10,19 @@
   --bg-card-hover: #171829;
   --bg-sidebar: #0e0f18;
   --bg-input: #1a1b2d;
-  --border-color: rgba(239, 68, 68, 0.18);
+  --border-color: rgba(255, 106, 0, 0.18);
   --border-active: rgba(220, 38, 38, 0.5);
 
-  --accent-purple: #ef4444;
-  --accent-violet: #dc2626;
-  --accent-glow: rgba(239, 68, 68, 0.35);
+  --accent-purple: #ff6a00;
+  --accent-violet: #ff3d00;
+  --accent-glow: rgba(255, 106, 0, 0.35);
 
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
   --text-dim: #64748b;
 
   --success: #10b981;
-  --danger: #ef4444;
+  --danger: #ff6a00;
   --warning: #f59e0b;
 
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -196,12 +196,12 @@ body {
 
 .sidebar-link:hover {
   color: var(--text-main);
-  background: rgba(239, 68, 68, 0.08);
+  background: rgba(255, 106, 0, 0.08);
 }
 
 .sidebar-link.active {
   color: #fff;
-  background: linear-gradient(90deg, rgba(239, 68, 68, 0.2), transparent);
+  background: linear-gradient(90deg, rgba(255, 106, 0, 0.2), transparent);
   border-left: 3px solid var(--accent-purple);
 }
 
@@ -290,9 +290,9 @@ body {
 }
 
 .chip {
-  background: rgba(239, 68, 68, 0.15);
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(255, 106, 0, 0.15);
+  color: #c4b5fd;
+  border: 1px solid rgba(255, 106, 0, 0.3);
   padding: 4px 10px;
   border-radius: 12px;
   font-size: 0.75rem;

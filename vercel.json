@@ -30,7 +30,7 @@
       ]
     },
     {
-      "source": "/assets/(.*)",
+      "source": "/(assets|Assets)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -43,6 +43,10 @@
     {
       "source": "/api/:path*",
       "destination": "http://bots.meowlix.us:25988/api/:path*"
+    },
+    {
+      "source": "/assets/:path*",
+      "destination": "/Assets/:path*"
     },
     {
       "source": "/dashboard",

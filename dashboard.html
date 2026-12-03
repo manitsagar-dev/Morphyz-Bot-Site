@@ -374,8 +374,9 @@ function drawRep(f){
   }else{
     box.innerHTML=a.map((b,i)=>`<div class="ri"><div class="ri-h">Category ${i+1}<button type="button" class="btn btn-r btn-s" data-del="${i}">✕ Remove</button></div>
       <div class="g2"><input class="inp" placeholder="Name (e.g. Support)" maxlength="80" value="${esc(b.label)}" data-ri="${i}" data-rk="label"><input class="inp" placeholder="Emoji (e.g. 🎫)" maxlength="60" value="${esc(b.emoji)}" data-ri="${i}" data-rk="emoji"></div>
+      <input class="inp" placeholder="Short line under the name in the dropdown (optional)" maxlength="100" value="${esc(b.description||"")}" data-ri="${i}" data-rk="description">
       <select class="inp" data-ri="${i}" data-rk="role_id">${roleOpts(b.role_id).replace("— None —","Staff role to ping (optional)")}</select>
-      <textarea class="inp" style="min-height:70px" placeholder="Message shown inside the new ticket (optional)" maxlength="1000" data-ri="${i}" data-rk="welcome_msg">${esc(b.welcome_msg)}</textarea></div>`).join("");
+      <textarea class="inp" style="min-height:70px" placeholder="Message shown inside the new ticket (optional)" maxlength="1500" data-ri="${i}" data-rk="welcome_msg">${esc(b.welcome_msg)}</textarea></div>`).join("");
   }
   box.querySelectorAll("[data-ri]").forEach(el=>{const h=()=>{const v=el.value;a[+el.dataset.ri][el.dataset.rk]=el.dataset.rk==="level"?(v===""?"":Number(v)):v;changed()};el.addEventListener("input",h);el.addEventListener("change",h)});
   box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{a.splice(+b.dataset.del,1);drawRep(f);changed()});

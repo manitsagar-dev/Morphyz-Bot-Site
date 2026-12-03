@@ -53,6 +53,10 @@
       "destination": "/dashboard.html"
     },
     {
+      "source": "/commands",
+      "destination": "/commands.html"
+    },
+    {
       "source": "/editor",
       "destination": "/editor.html"
     },

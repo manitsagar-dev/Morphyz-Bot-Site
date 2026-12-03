@@ -413,13 +413,6 @@
     "perm": "Administrator"
   },
   {
-    "name": "/ticket category",
-    "params": "<category>",
-    "desc": "Choose the category where new ticket channels are created",
-    "cat": "Tickets",
-    "perm": "Administrator"
-  },
-  {
     "name": "/ticket modmail",
     "params": "<enabled> [category] [staff_role]",
     "desc": "Let members DM the bot to open a private staff ticket (Modmail)",
@@ -427,37 +420,72 @@
     "perm": "Administrator"
   },
   {
-    "name": "/ticket button add",
-    "params": "<label> [emoji] [style] [channel_prefix] [ping_role] [welcome_message]",
-    "desc": "Add a custom button to the ticket panel (max 10)",
+    "name": "/ticket category add",
+    "params": "<name> [emoji] [description] [ping_role] [discord_category] [welcome_message]",
+    "desc": "Add a READY-MADE category (Staff Application, Ban Appeal, Bug Report…)",
     "cat": "Tickets",
     "perm": "Administrator"
   },
   {
-    "name": "/ticket button edit",
-    "params": "<number> [label] [emoji] [style] [channel_prefix] [ping_role] [welcome_message]",
-    "desc": "Edit an existing ticket panel button",
+    "name": "/ticket category edit",
+    "params": "<category> [name] [emoji] [description] [ping_role] [discord_category] [welcome_message] [visible] [clear]",
+    "desc": "Edit ANY ticket category (name, emoji, role, folder, message, hide/show)",
     "cat": "Tickets",
     "perm": "Administrator"
   },
   {
-    "name": "/ticket button remove",
-    "params": "<number>",
-    "desc": "Remove a ticket panel button",
+    "name": "/ticket category remove",
+    "params": "<category>",
+    "desc": "Remove ANY category from the ticket dropdown",
     "cat": "Tickets",
     "perm": "Administrator"
   },
   {
-    "name": "/ticket button list",
+    "name": "/ticket category list",
     "params": "",
-    "desc": "Show all ticket panel buttons",
+    "desc": "Show ALL ticket categories (ready-made + custom)",
     "cat": "Tickets",
     "perm": "Administrator"
   },
   {
-    "name": "/ticket button reset",
+    "name": "/ticket category reset",
     "params": "",
-    "desc": "Restore the default ticket panel buttons",
+    "desc": "Delete all categories and restore the 3 defaults (General Support, Report, Partnership)",
+    "cat": "Tickets",
+    "perm": "Administrator"
+  },
+  {
+    "name": "/ticket category folder",
+    "params": "[discord_category]",
+    "desc": "Choose the Discord category (folder) where new ticket channels are created",
+    "cat": "Tickets",
+    "perm": "Administrator"
+  },
+  {
+    "name": "/ticket custom add",
+    "params": "<name> [emoji] [description] [ping_role] [discord_category] [welcome_message]",
+    "desc": "Create your OWN ticket category — add as many as you want",
+    "cat": "Tickets",
+    "perm": "Administrator"
+  },
+  {
+    "name": "/ticket custom edit",
+    "params": "<category> [name] [emoji] [description] [ping_role] [discord_category] [welcome_message] [visible] [clear]",
+    "desc": "Edit one of your custom ticket categories",
+    "cat": "Tickets",
+    "perm": "Administrator"
+  },
+  {
+    "name": "/ticket custom remove",
+    "params": "<category>",
+    "desc": "Delete one of your custom ticket categories",
+    "cat": "Tickets",
+    "perm": "Administrator"
+  },
+  {
+    "name": "/ticket custom list",
+    "params": "",
+    "desc": "Show your custom ticket categories",
     "cat": "Tickets",
     "perm": "Administrator"
   },
@@ -964,6 +992,34 @@
     "desc": "Set up whitelist & staff applications (review channel, roles)",
     "cat": "Minecraft",
     "perm": "Administrator"
+  },
+  {
+    "name": "/mc bridge setup",
+    "params": "<channel> [new_key]",
+    "desc": "Link Minecraft chat with a Discord channel (DiscordSRV-style) and get the Morphyz Bridge plugin + config",
+    "cat": "Minecraft",
+    "perm": "Administrator"
+  },
+  {
+    "name": "/mc bridge status",
+    "params": "",
+    "desc": "Bridge connection, server version and online players",
+    "cat": "Minecraft",
+    "perm": "Administrator"
+  },
+  {
+    "name": "/mc bridge disable",
+    "params": "",
+    "desc": "Turn off the Minecraft ↔ Discord bridge",
+    "cat": "Minecraft",
+    "perm": "Administrator"
+  },
+  {
+    "name": "/msg",
+    "params": "<player> <message>",
+    "desc": "Send a private message to an online Minecraft player (only they see it)",
+    "cat": "Minecraft",
+    "perm": "Everyone"
   },
   {
     "name": "/smp whitelist",

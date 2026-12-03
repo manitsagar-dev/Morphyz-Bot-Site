@@ -146,6 +146,7 @@ select.inp option{background:#141114}
 .emb .ed{white-space:pre-wrap;word-break:break-word;font-size:.86rem}
 .emb .ef{font-size:.72rem;color:#b5bac1;margin-top:8px}
 .emb img{max-width:100%;border-radius:6px;margin-top:10px;display:block}
+.dp-emoji{width:1.25em;height:1.25em;object-fit:contain;vertical-align:-.25em;display:inline-block}
 
 /* save bar + toast */
 .savebar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);z-index:60;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:16px;background:#1d1517;border:1px solid rgba(255,122,0,.4);box-shadow:0 20px 60px rgba(0,0,0,.6);transition:transform .25s;width:min(560px,calc(100% - 24px))}
@@ -346,7 +347,7 @@ function renderModule(){
   m.fields.forEach(f=>{if(S.orig[f.key]===undefined||S.orig[f.key]===null)S.orig[f.key]=f.type==="toggle"?!!f.default:(["roles","ticket_categories","level_rewards"].includes(f.type)?[]:(f.default??""))});
   S.draft=clone(S.orig);
   const vars=m.vars?`<div class="card"><h3>✨ Variables <span style="font-weight:400;color:var(--muted);font-size:.8rem">(tap to insert)</span></h3><div class="vars">${[...VARS.common,...(m.id==="boost"?VARS.boost:[])].map(v=>`<button type="button" onclick="insVar('${v}')">${v}</button>`).join("")}</div></div>`:"";
-  const prev=m.vars?`<div class="card"><h3>👁️ Live preview</h3><div id="pv"></div></div>`:"";
+  const prev=m.vars?`<div class="card"><h3>👁️ Live preview</h3><div id="pv"></div><div class="h">Updates as you type. Use custom emoji shortcodes like :ironingot:; animated emojis animate when Morphyz can use them.</div></div>`:"";
   const acts=(m.actions||[]).length?`<div class="card"><h3>⚡ Actions</h3><div class="acts">${m.actions.map(a=>`<button class="btn btn-p" onclick="runAction('${m.id}','${a.id}',${a.confirm?"true":"false"},this)">${esc(a.label)}</button>`).join("")}</div><div class="h" style="font-size:.78rem;color:var(--muted);margin-top:8px">Save your changes first, then post the panel.</div></div>`:"";
   $("#main").innerHTML=head+`<div class="card"><div class="fl" id="fl">${m.fields.map(f=>fieldHtml(f)).join("")}</div></div>`+vars+prev+acts+`<div style="display:flex;justify-content:flex-end"><button class="btn btn-p" onclick="saveModule()">💾 Save changes</button></div>`;
   bindFields(m);updatePreview();
@@ -449,13 +450,34 @@ async function runAction(mid,act,confirmIt,btn,body={}){
 /* live embed preview */
 function sub(t){const u=S.me.user;const g=S.g.guild;return String(t||"").replace(/\{user\}/g,"@"+(u.name||u.username)).replace(/\{username\}/g,u.username).replace(/\{displayname\}/g,u.name||u.username)
   .replace(/\{server\}/g,g.name).replace(/\{membercount\}/g,g.members||0).replace(/\{userid\}/g,u.id).replace(/\{serverid\}/g,g.id).replace(/\{boostcount\}/g,g.boosts||0).replace(/\{boostlevel\}|\{boosttier\}/g,"2").replace(/\{boosterrole\}/g,"@Server Booster")}
+function emojiPreviewText(value){
+  const text=String(value??"");
+  const list=Array.isArray(S.g?.emojis)?S.g.emojis:[];
+  const byName=new Map(list.map(e=>[String(e.name||"").toLowerCase(),e]));
+  const byId=new Map(list.map(e=>[String(e.id||""),e]));
+  const re=/<(a?):([A-Za-z0-9_]{2,32}):(\d{15,21})>|:([A-Za-z0-9_]{2,32}):/g;
+  let out="",at=0,m;
+  while((m=re.exec(text))){
+    out+=esc(text.slice(at,m.index));
+    const e=m[3]?byId.get(m[3]):byName.get(String(m[4]||"").toLowerCase());
+    if(e&&/^\d{15,21}$/.test(String(e.id||""))){
+      const animated=!!e.animated;
+      const ext=animated?"gif":"webp";
+      const alt=":"+String(e.name||m[2]||m[4]||"emoji")+":";
+      out+=`<img class="dp-emoji" src="https://cdn.discordapp.com/emojis/${e.id}.${ext}?size=48&quality=lossless" alt="${esc(alt)}" title="${esc(alt)}">`;
+    }else out+=esc(m[0]);
+    at=re.lastIndex;
+  }
+  return out+esc(text.slice(at));
+}
+
 function updatePreview(){
   const pv=$("#pv");if(!pv||!S.draft)return;const d=S.draft;const pick=re=>{const k=Object.keys(d).find(k=>re.test(k));return k?d[k]:""};
   const title=pick(/title$/),desc=pick(/(desc|description)$/),color=pick(/color$/)||"#ef4444",plain=pick(/plain/),foot=pick(/footer$/),img=pick(/(large_image_url|_image)$/);
   const ok=/^https?:\/\//i.test(img||"");
   pv.innerHTML=`<div class="dp"><div class="av" style="background-image:url('${LOGO_SM}')"></div><div style="min-width:0;flex:1"><div class="nm">𝐌𝐨𝐫𝐩𝐡𝐲𝐳<span style="font-weight:400">™</span><em>BOT</em></div>
-    ${plain?`<div class="pt">${esc(sub(plain))}</div>`:""}
-    ${(title||desc||foot||ok)?`<div class="emb" style="border-left-color:${/^#[0-9a-f]{6}$/i.test(color)?color:"#ef4444"}">${title?`<div class="et">${esc(sub(title))}</div>`:""}${desc?`<div class="ed">${esc(sub(desc))}</div>`:""}${ok?`<img src="${esc(img)}" alt="" onerror="this.remove()">`:""}${foot?`<div class="ef">${esc(sub(foot))}</div>`:""}</div>`:(plain?"":`<div class="pt" style="color:var(--muted)">Write a message to see the preview.</div>`)}</div></div>`;
+    ${plain?`<div class="pt">${emojiPreviewText(sub(plain))}</div>`:""}
+    ${(title||desc||foot||ok)?`<div class="emb" style="border-left-color:${/^#[0-9a-f]{6}$/i.test(color)?color:"#ef4444"}">${title?`<div class="et">${emojiPreviewText(sub(title))}</div>`:""}${desc?`<div class="ed">${emojiPreviewText(sub(desc))}</div>`:""}${ok?`<img src="${esc(img)}" alt="" onerror="this.remove()">`:""}${foot?`<div class="ef">${emojiPreviewText(sub(foot))}</div>`:""}</div>`:(plain?"":`<div class="pt" style="color:var(--muted)">Write a message to see the preview.</div>`)}</div></div>`;
 }
 
 /* giveaways */

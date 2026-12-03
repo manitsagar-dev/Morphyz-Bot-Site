@@ -57,6 +57,10 @@
       "destination": "/commands.html"
     },
     {
+      "source": "/status",
+      "destination": "/status.html"
+    },
+    {
       "source": "/editor",
       "destination": "/editor.html"
     },

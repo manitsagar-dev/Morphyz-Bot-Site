@@ -1038,7 +1038,7 @@
   {
     "name": "/smp link",
     "params": "<username> [edition]",
-    "desc": "Link your Minecraft account to your Discord profile",
+    "desc": "Link your Minecraft account (premium, cracked/TLauncher or bedrock) to your Discord profile",
     "cat": "Minecraft",
     "perm": "Everyone"
   },
@@ -1190,18 +1190,46 @@
     "perm": "Everyone"
   },
   {
-    "name": "/invites check",
+    "name": "/invites",
     "params": "[user]",
-    "desc": "Check your or another member's invites",
+    "desc": "See how many members someone invited (invites, fake, left, rejoins)",
     "cat": "Leveling & Stats",
     "perm": "Everyone"
   },
   {
-    "name": "/invites leaderboard",
+    "name": "/invite-leaderboard",
     "params": "",
-    "desc": "View server top inviters",
+    "desc": "Top inviters of this server",
     "cat": "Leveling & Stats",
     "perm": "Everyone"
+  },
+  {
+    "name": "/invite-tracker logs",
+    "params": "[channel]",
+    "desc": "Channel where every join shows who invited them",
+    "cat": "Leveling & Stats",
+    "perm": "Administrator"
+  },
+  {
+    "name": "/invite-tracker who",
+    "params": "<member>",
+    "desc": "Find out who invited a member",
+    "cat": "Leveling & Stats",
+    "perm": "Administrator"
+  },
+  {
+    "name": "/invite-tracker bonus",
+    "params": "<member> <amount>",
+    "desc": "Add or remove bonus invites for a member",
+    "cat": "Leveling & Stats",
+    "perm": "Administrator"
+  },
+  {
+    "name": "/invite-tracker reset",
+    "params": "[member]",
+    "desc": "Reset invites of one member, or of the whole server",
+    "cat": "Leveling & Stats",
+    "perm": "Administrator"
   },
   {
     "name": "/games trivia",
